@@ -1,7 +1,7 @@
-import { ChartCandlestick, ChevronDown, LayoutDashboard, MoreHorizontal, X } from 'lucide-react';
+import { ChartCandlestick, ChevronDown, LayoutDashboard, LogOut, X } from 'lucide-react';
 
-export default function Sidebar({ mobileOpen, onClose }: {
-  mobileOpen: boolean; onClose: () => void;
+export default function Sidebar({ mobileOpen, onClose, onLogout }: {
+  mobileOpen: boolean; onClose: () => void; onLogout: () => void;
 }) {
   return (
     <>
@@ -26,7 +26,7 @@ export default function Sidebar({ mobileOpen, onClose }: {
           </div>
         </div>
         <div className="sidebar-bottom">
-          <div className="profile-row"><div className="profile-avatar">PK</div><div className="profile-copy"><strong>Personal account</strong><span>Free workspace</span></div><MoreHorizontal size={18} /></div>
+          <div className="profile-row"><div className="profile-avatar">PK</div><div className="profile-copy"><strong>Personal account</strong><span>Free workspace</span></div><button className="logout-button" onClick={onLogout} aria-label="Log out" title="Log out"><LogOut size={17} /></button></div>
         </div>
       </aside>
     </>
