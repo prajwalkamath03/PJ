@@ -207,7 +207,7 @@ h1{font:800 29px 'Manrope',sans-serif;letter-spacing:-1.1px;color:#F1F5F9;margin
 
 /* Login page */
 .login-screen{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(420px,.92fr);background:#121212;color:#F1F5F9}
-.login-showcase{min-height:100vh;padding:38px clamp(28px,6vw,88px) 30px;display:flex;flex-direction:column;border-right:1px solid #334155;position:relative;overflow:hidden;background:#121212}
+.login-showcase{min-height:100vh;padding:38px clamp(28px,6vw,88px) 30px;display:flex;flex-direction:column;border-right:0;position:relative;overflow:hidden;background:#121212}
 .login-brand{display:flex;align-items:center;gap:12px}
 .login-brand .brand-mark,.login-mobile-brand .brand-mark{background:#EC4899;box-shadow:none;color:#121212}
 .login-brand .brand-name,.login-mobile-brand .brand-name{font:700 21px 'Manrope',sans-serif;letter-spacing:-.8px}
