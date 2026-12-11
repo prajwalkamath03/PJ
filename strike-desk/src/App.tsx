@@ -15,7 +15,7 @@ export default function App() {
  if (!signedIn) return <LoginPage onContinue={() => setSignedIn(true)} />;
 
  return <div className="app-shell">
-  <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+  <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} onLogout={() => { setSignedIn(false); setMobileOpen(false); setNotificationsOpen(false); }} />
   <main className="main-area">
    <Topbar onMenuClick={() => setMobileOpen(true)} notificationsOpen={notificationsOpen} onToggleNotifications={() => setNotificationsOpen(value => !value)} onDismissNotifications={() => setNotificationsOpen(false)} />
    <OverviewPage instrument={instrument} setInstrument={setInstrument} />
