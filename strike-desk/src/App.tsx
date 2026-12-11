@@ -1,35 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, BriefcaseBusiness,
+  Activity, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness,
   ChartCandlestick, ChevronDown, CircleHelp, Command, Gauge, LayoutDashboard,
-  ListFilter, Menu, MoreHorizontal, Plus, Search, Settings2, ShieldCheck,
-  SlidersHorizontal, Sparkles, Target, Wallet, X, RefreshCw,
+  Menu, MoreHorizontal, Search, Settings2, ShieldCheck,
+  Sparkles, Wallet, X, RefreshCw,
 } from 'lucide-react';
 import { Button, Dropdown, Input, Tag, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import { fetchMarketOverview } from './services/api';
 import type { ApiMetadata, MarketOverview } from './types/market';
 
-type PageKey = 'Overview' | 'Options chain' | 'Strategy builder' | 'Futures' | 'Paper trading' | 'Portfolio' | 'Journal';
 type Instrument = 'NIFTY 50' | 'BANK NIFTY';
 
-const navigation: { label: PageKey; icon: typeof LayoutDashboard; group: string }[] = [
-  { label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' },
-  { label: 'Options chain', icon: ChartCandlestick, group: 'ANALYSIS' },
-  { label: 'Strategy builder', icon: SlidersHorizontal, group: 'ANALYSIS' },
-  { label: 'Futures', icon: Activity, group: 'ANALYSIS' },
-  { label: 'Paper trading', icon: BriefcaseBusiness, group: 'TRADING' },
-  { label: 'Portfolio', icon: Wallet, group: 'TRADING' },
-  { label: 'Journal', icon: BookOpen, group: 'TRADING' },
-];
-
-const optionRows = [
-  { callOi: '1.24 Cr', callLtp: '182.40', strike: '24,700', putLtp: '64.25', putOi: '82.4 L', signal: 'ATM - 112' },
-  { callOi: '98.2 L', callLtp: '139.65', strike: '24,750', putLtp: '82.10', putOi: '1.08 Cr', signal: 'ATM - 62' },
-  { callOi: '76.5 L', callLtp: '104.20', strike: '24,800', putLtp: '105.80', putOi: '1.42 Cr', signal: 'ATM - 12' },
-  { callOi: '1.12 Cr', callLtp: '75.30', strike: '24,850', putLtp: '134.50', putOi: '91.7 L', signal: 'ATM + 38' },
-  { callOi: '1.48 Cr', callLtp: '52.15', strike: '24,900', putLtp: '169.25', putOi: '68.2 L', signal: 'ATM + 88' },
-];
+const navigation = [{ label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' }];
 
 function MiniChart() {
   const points = '0,92 18,84 34,88 51,65 68,72 85,55 102,61 119,42 136,48 153,34 170,46 187,28 204,37 221,19 238,31 255,14 272,25 289,8 306,16 324,5';
@@ -53,10 +36,10 @@ function MiniChart() {
   );
 }
 
-function Sidebar({ active, onNavigate, mobileOpen, onClose }: {
-  active: PageKey; onNavigate: (page: PageKey) => void; mobileOpen: boolean; onClose: () => void;
+function Sidebar({ mobileOpen, onClose }: {
+  mobileOpen: boolean; onClose: () => void;
 }) {
-  const groups = ['WORKSPACE', 'ANALYSIS', 'TRADING'];
+  const groups = ['WORKSPACE'];
   return (
     <>
       {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={onClose} />}
@@ -77,9 +60,8 @@ function Sidebar({ active, onNavigate, mobileOpen, onClose }: {
               <div className="nav-heading">{group}</div>
               {navigation.filter(item => item.group === group).map(item => {
                 const Icon = item.icon;
-                return <button key={item.label} className={`nav-item ${active === item.label ? 'active' : ''}`} onClick={() => { onNavigate(item.label); onClose(); }}>
+                return <button key={item.label} className="nav-item active" onClick={onClose}>
                   <Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>
-                  {item.label === 'Paper trading' && <span className="nav-dot" />}
                 </button>;
               })}
             </div>
@@ -105,8 +87,8 @@ function MetricCard({ label, value, change, positive, icon: Icon, note }: {
   </div>;
 }
 
-function Dashboard({ instrument, setInstrument, onNavigate }: {
-  instrument: Instrument; setInstrument: (value: Instrument) => void; onNavigate: (page: PageKey) => void;
+function Dashboard({ instrument, setInstrument }: {
+  instrument: Instrument; setInstrument: (value: Instrument) => void;
 }) {
   const [range, setRange] = useState('1D');
   const [query, setQuery] = useState('');
@@ -146,7 +128,7 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
   return <div className="page-content">
     <div className="page-heading">
       <div><div className="eyebrow">MARKET OVERVIEW <span className="mock-dot" /> {metadata?.simulated ? 'SIMULATED DATA' : loading ? 'CONNECTING' : 'API UNAVAILABLE'}</div><h1>Good morning<span className="heading-period">.</span></h1><p>Here's what's happening in your trading workspace.</p></div>
-      <div className="heading-actions"><Tag bordered={false}> <ShieldCheck size={12} /> Paper mode</Tag><Button icon={<Plus size={15} />} onClick={() => onNavigate('Paper trading')}>New paper trade</Button></div>
+      <div className="heading-actions"><Tag bordered={false}> <ShieldCheck size={12} /> Paper mode</Tag></div>
     </div>
     <div className="instrument-tabs">
       {(['NIFTY 50', 'BANK NIFTY'] as Instrument[]).map(item => <button key={item} onClick={() => setInstrument(item)} className={instrument === item ? 'selected' : ''}>{item}<span>{item === 'NIFTY 50' ? 'NSE' : 'NSE'}</span></button>)}
@@ -173,58 +155,26 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
         <div className="watch-items">{loading ? <div className="watch-empty">Loading instruments…</div> : filteredWatchlist.length === 0 ? <div className="watch-empty">{error ? 'Market data is unavailable.' : 'No matching instruments.'}</div> : filteredWatchlist.map(item => <button key={item.symbol} className={`watch-item ${instrument === item.symbol ? 'watch-selected' : ''}`} onClick={() => setInstrument(item.symbol)}>
           <div><strong>{item.symbol}</strong><span>{item.name}</span></div><div className="watch-price"><strong>{numberFormat.format(item.last_price)}</strong><span className={item.change_percent >= 0 ? 'positive' : 'negative'}>{item.change_percent > 0 ? '+' : ''}{item.change_percent.toFixed(2)}%</span></div>
         </button>)}</div>
-        <div className="watchlist-foot"><span>3 instruments</span><button onClick={() => onNavigate('Options chain')}>View option chain <ArrowUpRight size={13} /></button></div>
+        <div className="watchlist-foot"><span>3 instruments</span><span>Watchlist</span></div>
       </section>
     </div>
     <div className="lower-grid">
       <section className="panel positions-panel">
-        <div className="panel-header"><div><div className="panel-title">Open paper positions</div><div className="panel-subtitle">Track your active simulated trades</div></div><Button type="link" onClick={() => onNavigate('Portfolio')}>View portfolio <ArrowUpRight size={13} /></Button></div>
-        <div className="empty-state"><div className="empty-icon"><BriefcaseBusiness size={20} /></div><strong>No open positions yet</strong><span>Your paper trades will appear here once you place an order.</span><Button type="primary" onClick={() => onNavigate('Paper trading')}>Place a paper trade <ArrowUpRight size={14} /></Button></div>
+        <div className="panel-header"><div><div className="panel-title">Open paper positions</div><div className="panel-subtitle">Track your active simulated trades</div></div></div>
+        <div className="empty-state"><div className="empty-icon"><BriefcaseBusiness size={20} /></div><strong>No open positions yet</strong><span>Your simulated positions will appear here when paper trading is added.</span></div>
       </section>
       <section className="panel movers-panel">
-        <div className="panel-header"><div><div className="panel-title">Options snapshot</div><div className="panel-subtitle">Illustrative chain near ATM</div></div><button className="icon-button" onClick={() => onNavigate('Options chain')}><ArrowUpRight size={17} /></button></div>
+        <div className="panel-header"><div><div className="panel-title">Options snapshot</div><div className="panel-subtitle">Illustrative chain near ATM</div></div></div>
         <div className="snapshot-stats"><div><span>Put-call ratio</span><strong>1.08</strong><small className="positive">Slight put build-up</small></div><div><span>Max pain</span><strong>24,800</strong><small>Illustrative strike</small></div></div>
         <div className="sentiment-track"><span style={{ width: '52%' }} /></div><div className="sentiment-labels"><span>CALL OI 48%</span><span>PUT OI 52%</span></div>
-        <button className="text-action" onClick={() => onNavigate('Options chain')}>Explore options chain <ArrowUpRight size={13} /></button>
+        <div className="table-note">Illustrative snapshot only · Not connected to live options data.</div>
       </section>
     </div>
     <div className="disclaimer"><Sparkles size={14} /><span>Demo environment: prices, chart points, option statistics and market movements are mock values. No live exchange data or real orders are connected.</span></div>
   </div>;
 }
 
-function OptionsPage({ instrument }: { instrument: Instrument }) {
-  const [expiry, setExpiry] = useState('26 DEC 2026');
-  const [filter, setFilter] = useState('All strikes');
-  const atmStrike = Math.round((instrument === 'NIFTY 50' ? 24812 : 52439) / 50) * 50;
-  const chainRows = optionRows.map((row, index) => ({ ...row, strike: (atmStrike + (index - 2) * 50).toLocaleString('en-IN') }));
-  return <div className="page-content">
-    <div className="page-heading"><div><div className="eyebrow">ANALYSIS / OPTIONS</div><h1>Options chain<span className="heading-period">.</span></h1><p>Inspect calls, puts, open interest and implied volatility.</p></div><Tag bordered={false}>Mock chain data</Tag></div>
-    <div className="toolbar-panel"><div className="toolbar-instrument"><strong>{instrument}</strong><span>NSE · Index options</span></div><div className="toolbar-controls"><label>Expiry</label><Dropdown menu={{ items: ['26 DEC 2026','02 JAN 2027','09 JAN 2027'].map(v => ({ key: v, label: v })), onClick: ({ key }) => setExpiry(key) }}><button className="range-select">{expiry}<ChevronDown size={13}/></button></Dropdown><label>View</label><Dropdown menu={{ items: ['All strikes','ATM ± 5','ATM ± 10'].map(v => ({ key: v, label: v })), onClick: ({ key }) => setFilter(key) }}><button className="range-select">{filter}<ChevronDown size={13}/></button></Dropdown></div></div>
-    <div className="metrics-grid compact-metrics"><MetricCard label="Underlying value" value={instrument === 'NIFTY 50' ? '24,812.35' : '52,438.70'} icon={Activity} note="Illustrative" /><MetricCard label="PCR (OI)" value="1.08" icon={Gauge} note="Put / call OI" /><MetricCard label="Max pain" value="24,800" icon={Target} note="Sample estimate" /><MetricCard label="ATM IV" value="14.6%" icon={Sparkles} note="Illustrative volatility" /></div>
-    <section className="panel option-panel"><div className="panel-header"><div><div className="panel-title">Option chain <span className="subtle-pill">{expiry}</span></div><div className="panel-subtitle">Calls on the left · Puts on the right</div></div><Button icon={<ListFilter size={15}/>}>Columns</Button></div>
-      <div className="table-scroll"><table className="option-table"><thead><tr><th colSpan={2} className="call-head">CALLS</th><th rowSpan={2}>STRIKE</th><th colSpan={2} className="put-head">PUTS</th><th rowSpan={2}>DISTANCE</th></tr><tr><th>OPEN INTEREST</th><th>LTP</th><th>LTP</th><th>OPEN INTEREST</th></tr></thead><tbody>{chainRows.filter(row => filter === 'All strikes' || Math.abs(Number(row.strike.replace(/,/g,'')) - atmStrike) <= (filter === 'ATM ± 5' ? 250 : 500)).map((row, index) => <tr key={row.strike} className={index === 2 ? 'atm-row' : ''}><td>{row.callOi}</td><td className="negative">{row.callLtp}</td><td><strong>{row.strike}</strong>{index === 2 && <span className="atm-label">ATM</span>}</td><td className="positive">{row.putLtp}</td><td>{row.putOi}</td><td className="muted-cell">{row.signal}</td></tr>)}</tbody></table></div>
-      <div className="table-note">All figures are fictional demonstration values. Contract specifications and live Greeks are not connected.</div>
-    </section>
-  </div>;
-}
-
-function PlaceholderPage({ page, onNavigate }: { page: PageKey; onNavigate: (page: PageKey) => void }) {
-  const descriptions: Record<PageKey, string> = {
-    'Overview': '', 'Options chain': '', 'Strategy builder': 'Build multi-leg options positions and inspect their theoretical payoff and breakeven levels.',
-    'Futures': 'Review futures contracts, basis, open interest and rollover information.',
-    'Paper trading': 'Practise order placement using your ₹1,00,000 virtual account. No real funds are used.',
-    'Portfolio': 'Monitor simulated positions, available margin and realised or unrealised P&L.',
-    'Journal': 'Record trade ideas, execution notes and lessons from every simulated trade.',
-  };
-  const icons: Record<PageKey, typeof Activity> = { 'Overview': LayoutDashboard, 'Options chain': ChartCandlestick, 'Strategy builder': SlidersHorizontal, 'Futures': Activity, 'Paper trading': BriefcaseBusiness, 'Portfolio': Wallet, 'Journal': BookOpen };
-  const Icon = icons[page];
-  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">STRIKEDESK / {page.toUpperCase()}</div><h1>{page}<span className="heading-period">.</span></h1><p>{descriptions[page]}</p></div><Tag bordered={false}>Phase 1 workspace</Tag></div>
-    <section className="panel coming-soon"><div className="coming-icon"><Icon size={26}/></div><h2>{page} workspace is ready for the next phase</h2><p>The navigation and page foundation are in place. We'll implement the working {page.toLowerCase()} tools in the next build phase.</p><Button type="primary" onClick={() => onNavigate('Overview')}>Back to overview</Button></section>
-  </div>;
-}
-
 export default function App() {
-  const [activePage, setActivePage] = useState<PageKey>('Overview');
   const [instrument, setInstrument] = useState<Instrument>('NIFTY 50');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -234,16 +184,15 @@ export default function App() {
     { type: 'divider' },
     { key: 'help', label: 'Help centre' },
   ];
-  const title = useMemo(() => activePage === 'Overview' ? 'Overview' : activePage, [activePage]);
   return <div className="app-shell">
-    <Sidebar active={activePage} onNavigate={setActivePage} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+    <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
     <main className="main-area">
       <header className="topbar">
-        <div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button><div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><strong>{title}</strong></div></div>
+        <div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button><div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><strong>Overview</strong></div></div>
         <div className="topbar-right"><div className="keyboard-hint"><Command size={12}/> K</div><Input className="global-search" prefix={<Search size={14}/>} placeholder="Search anything..." /><div className="topbar-divider"/><Tooltip title="Notifications"><button className="icon-button notification-button" onClick={() => setNotificationsOpen(!notificationsOpen)}><Bell size={18}/><i/></button></Tooltip><Dropdown menu={{ items: menuItems }} trigger={['click']}><button className="user-menu"><span className="profile-avatar small">PK</span><ChevronDown size={14}/></button></Dropdown></div>
       </header>
       {notificationsOpen && <div className="notification-popover"><strong>You're all caught up</strong><span>Trade alerts and updates will appear here.</span><button onClick={() => setNotificationsOpen(false)}>Dismiss</button></div>}
-      {activePage === 'Overview' ? <Dashboard instrument={instrument} setInstrument={setInstrument} onNavigate={setActivePage}/> : activePage === 'Options chain' ? <OptionsPage instrument={instrument}/> : <PlaceholderPage page={activePage} onNavigate={setActivePage}/>}
+      <Dashboard instrument={instrument} setInstrument={setInstrument} />
       <footer className="app-footer"><span>© 2026 StrikeDesk</span><span><i className="footer-status"/> Demo environment <span className="footer-separator">·</span> Mock data only</span></footer>
     </main>
   </div>;
