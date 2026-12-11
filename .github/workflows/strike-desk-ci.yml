@@ -1,0 +1,43 @@
+name: StrikeDesk Release 2A CI
+
+on:
+  push:
+    branches:
+      - release/2a-backend-foundation
+  pull_request:
+    branches:
+      - feature/strike-desk-phase-1
+      - main
+    paths:
+      - "strike-desk/**"
+      - ".github/workflows/strike-desk-ci.yml"
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: strike-desk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: strike-desk/package-lock.json
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: strike-desk/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q
