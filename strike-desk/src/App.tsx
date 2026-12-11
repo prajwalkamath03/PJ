@@ -35,8 +35,6 @@ const optionRows = [
   { callOi: '1.48 Cr', callLtp: '52.15', strike: '24,900', putLtp: '169.25', putOi: '68.2 L', signal: 'ATM + 88' },
 ];
 
-const formatINR = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
-
 function MiniChart() {
   const points = '0,92 18,84 34,88 51,65 68,72 85,55 102,61 119,42 136,48 153,34 170,46 187,28 204,37 221,19 238,31 255,14 272,25 289,8 306,16 324,5';
   return (
@@ -119,7 +117,7 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
   const filteredWatchlist = watchlist.filter(item => item.symbol.toLowerCase().includes(query.toLowerCase()));
   return <div className="page-content">
     <div className="page-heading">
-      <div><div className="eyebrow">MONDAY, 12 DECEMBER 2026 <span className="live-dot" /> MOCK MARKET</div><h1>Good morning<span className="heading-period">.</span></h1><p>Here's what's happening in your trading workspace.</p></div>
+      <div><div className="eyebrow">SATURDAY, 12 DECEMBER 2026 <span className="live-dot" /> MOCK MARKET</div><h1>Good morning<span className="heading-period">.</span></h1><p>Here's what's happening in your trading workspace.</p></div>
       <div className="heading-actions"><Tag bordered={false} color="green"> <ShieldCheck size={12} /> Paper mode</Tag><Button icon={<Plus size={15} />} onClick={() => onNavigate('Paper trading')}>New paper trade</Button></div>
     </div>
     <div className="instrument-tabs">
@@ -167,12 +165,14 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
 function OptionsPage({ instrument }: { instrument: Instrument }) {
   const [expiry, setExpiry] = useState('26 DEC 2026');
   const [filter, setFilter] = useState('All strikes');
+  const atmStrike = Math.round((instrument === 'NIFTY 50' ? 24812 : 52439) / 50) * 50;
+  const chainRows = optionRows.map((row, index) => ({ ...row, strike: (atmStrike + (index - 2) * 50).toLocaleString('en-IN') }));
   return <div className="page-content">
     <div className="page-heading"><div><div className="eyebrow">ANALYSIS / OPTIONS</div><h1>Options chain<span className="heading-period">.</span></h1><p>Inspect calls, puts, open interest and implied volatility.</p></div><Tag color="gold" bordered={false}>Mock chain data</Tag></div>
     <div className="toolbar-panel"><div className="toolbar-instrument"><strong>{instrument}</strong><span>NSE · Index options</span></div><div className="toolbar-controls"><label>Expiry</label><Dropdown menu={{ items: ['26 DEC 2026','02 JAN 2027','09 JAN 2027'].map(v => ({ key: v, label: v })), onClick: ({ key }) => setExpiry(key) }}><button className="range-select">{expiry}<ChevronDown size={13}/></button></Dropdown><label>View</label><Dropdown menu={{ items: ['All strikes','ATM ± 5','ATM ± 10'].map(v => ({ key: v, label: v })), onClick: ({ key }) => setFilter(key) }}><button className="range-select">{filter}<ChevronDown size={13}/></button></Dropdown></div></div>
     <div className="metrics-grid compact-metrics"><MetricCard label="Underlying value" value={instrument === 'NIFTY 50' ? '24,812.35' : '52,438.70'} icon={Activity} note="Illustrative" /><MetricCard label="PCR (OI)" value="1.08" icon={Gauge} note="Put / call OI" /><MetricCard label="Max pain" value="24,800" icon={Target} note="Sample estimate" /><MetricCard label="ATM IV" value="14.6%" icon={Sparkles} note="Illustrative volatility" /></div>
     <section className="panel option-panel"><div className="panel-header"><div><div className="panel-title">Option chain <span className="subtle-pill">{expiry}</span></div><div className="panel-subtitle">Calls on the left · Puts on the right</div></div><Button icon={<ListFilter size={15}/>}>Columns</Button></div>
-      <div className="table-scroll"><table className="option-table"><thead><tr><th colSpan={2} className="call-head">CALLS</th><th rowSpan={2}>STRIKE</th><th colSpan={2} className="put-head">PUTS</th><th rowSpan={2}>DISTANCE</th></tr><tr><th>OPEN INTEREST</th><th>LTP</th><th>LTP</th><th>OPEN INTEREST</th></tr></thead><tbody>{optionRows.filter(row => filter === 'All strikes' || Math.abs(Number(row.strike.replace(',','')) - (instrument === 'NIFTY 50' ? 24812 : 52439)) <= (filter === 'ATM ± 5' ? 250 : 500)).map((row, index) => <tr key={row.strike} className={index === 2 ? 'atm-row' : ''}><td>{row.callOi}</td><td className="negative">{row.callLtp}</td><td><strong>{row.strike}</strong>{index === 2 && <span className="atm-label">ATM</span>}</td><td className="positive">{row.putLtp}</td><td>{row.putOi}</td><td className="muted-cell">{row.signal}</td></tr>)}</tbody></table></div>
+      <div className="table-scroll"><table className="option-table"><thead><tr><th colSpan={2} className="call-head">CALLS</th><th rowSpan={2}>STRIKE</th><th colSpan={2} className="put-head">PUTS</th><th rowSpan={2}>DISTANCE</th></tr><tr><th>OPEN INTEREST</th><th>LTP</th><th>LTP</th><th>OPEN INTEREST</th></tr></thead><tbody>{chainRows.filter(row => filter === 'All strikes' || Math.abs(Number(row.strike.replace(/,/g,'')) - atmStrike) <= (filter === 'ATM ± 5' ? 250 : 500)).map((row, index) => <tr key={row.strike} className={index === 2 ? 'atm-row' : ''}><td>{row.callOi}</td><td className="negative">{row.callLtp}</td><td><strong>{row.strike}</strong>{index === 2 && <span className="atm-label">ATM</span>}</td><td className="positive">{row.putLtp}</td><td>{row.putOi}</td><td className="muted-cell">{row.signal}</td></tr>)}</tbody></table></div>
       <div className="table-note">All figures are fictional demonstration values. Contract specifications and live Greeks are not connected.</div>
     </section>
   </div>;
