@@ -2,6 +2,9 @@
 
 :root{font-family:'DM Sans',sans-serif;color:#F1F5F9;background:#121212;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-weight:400}
 *{box-sizing:border-box}
+
+/* Consistent Lucide icon weight across the entire interface. */
+svg.lucide{stroke-width:2.5!important}
 body{margin:0;min-width:320px;min-height:100vh;background:#121212}
 button{font:inherit}
 .app-shell{min-height:100vh;background:#121212}
