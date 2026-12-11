@@ -43,10 +43,10 @@ function MiniChart() {
             <stop offset="100%" stopColor="#6c8cff" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {[12, 38, 64, 90].map(y => <line key={y} x1="0" y1={y} x2="324" y2={y} stroke="#263247" strokeDasharray="3 5" />)}
+        {[12, 38, 64, 90].map(y => <line key={y} x1="0" y1={y} x2="324" y2={y} stroke="#334155" strokeDasharray="3 5" />)}
         <polygon points={`0,112 ${points} 324,112`} fill="url(#chartFill)" />
-        <polyline points={points} fill="none" stroke="#8ba5ff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-        <circle cx="324" cy="5" r="3.5" fill="#8ba5ff" />
+        <polyline points={points} fill="none" stroke="#EC4899" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <circle cx="324" cy="5" r="3.5" fill="#EC4899" />
       </svg>
       <div className="chart-times"><span>09:15</span><span>10:30</span><span>12:00</span><span>13:30</span><span>15:30</span></div>
     </div>
