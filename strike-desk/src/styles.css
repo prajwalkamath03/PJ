@@ -248,3 +248,5 @@ h1{font:800 29px 'Manrope',sans-serif;letter-spacing:-1.1px;color:#F1F5F9;margin
 .login-mobile-brand{display:none}
 @media(max-width:850px){.login-screen{grid-template-columns:1fr}.login-showcase{display:none}.login-panel{padding:28px 22px}.login-mobile-brand{display:flex;align-items:center;gap:10px;margin-bottom:48px}.login-card{max-width:410px}}
 @media(max-width:420px){.login-panel{padding:22px 18px}.login-mobile-brand{margin-bottom:38px}.login-heading h2{font-size:24px}.login-footer{margin-top:34px;flex-wrap:wrap}}
+
+.logout-button{width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;border:1px solid transparent;border-radius:7px;background:transparent;color:#64748B;cursor:pointer;transition:background .18s,color .18s,border-color .18s}.logout-button:hover{background:#1F2937;border-color:#334155;color:#EC4899}.logout-button:focus-visible{outline:2px solid #EC4899;outline-offset:2px}
