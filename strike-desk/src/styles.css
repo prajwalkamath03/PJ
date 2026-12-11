@@ -250,3 +250,16 @@ h1{font:800 29px 'Manrope',sans-serif;letter-spacing:-1.1px;color:#F1F5F9;margin
 @media(max-width:420px){.login-panel{padding:22px 18px}.login-mobile-brand{margin-bottom:38px}.login-heading h2{font-size:24px}.login-footer{margin-top:34px;flex-wrap:wrap}}
 
 .logout-button{width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;border:1px solid transparent;border-radius:7px;background:transparent;color:#64748B;cursor:pointer;transition:background .18s,color .18s,border-color .18s}.logout-button:hover{background:#1F2937;border-color:#334155;color:#EC4899}.logout-button:focus-visible{outline:2px solid #EC4899;outline-offset:2px}
+
+/* Profile menu dropdown */
+.user-menu{position:relative}
+.profile-trigger{display:grid;place-items:center;padding:0;border:0;border-radius:9px;background:transparent;cursor:pointer}
+.profile-trigger:hover .profile-avatar{background:#1F2937;outline:1px solid #EC4899}
+.profile-trigger:focus-visible{outline:2px solid #EC4899;outline-offset:3px}
+.profile-dropdown{position:absolute;top:calc(100% + 12px);right:0;z-index:40;width:190px;padding:7px;background:#1F2937;border:1px solid #334155;border-radius:10px;box-shadow:0 12px 30px #121212}
+.profile-dropdown-heading{display:flex;flex-direction:column;gap:4px;padding:9px 10px 12px;border-bottom:1px solid #334155}
+.profile-dropdown-heading strong{font-size:11px;color:#F1F5F9;font-weight:600}
+.profile-dropdown-heading span{font-size:9px;color:#64748B}
+.profile-dropdown-logout{width:100%;display:flex;align-items:center;gap:9px;padding:10px;border:0;border-radius:7px;margin-top:5px;background:transparent;color:#64748B;text-align:left;font-size:10px;cursor:pointer}
+.profile-dropdown-logout:hover{background:#334155;color:#EC4899}
+.profile-dropdown-logout svg{color:inherit}
