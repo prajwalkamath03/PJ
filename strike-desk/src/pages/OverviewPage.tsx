@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, Gauge, MoreHorizontal, RefreshCw, Search, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
-import { Button, Dropdown, Input, Tag } from 'antd';
+import { Alert, Button, Dropdown, Input, Segmented, Spin, Tag } from 'antd';
 import MiniChart from '../components/dashboard/MiniChart';
 import MetricCard from '../components/dashboard/MetricCard';
 import { fetchMarketOverview } from '../services/api';
@@ -52,11 +52,11 @@ export default function OverviewPage({ instrument, setInstrument }: {
       <div className="heading-actions"><Tag bordered={false}> <ShieldCheck size={12} /> Paper mode</Tag></div>
     </div>
     <div className="instrument-tabs">
-      {(['NIFTY 50', 'BANK NIFTY'] as Instrument[]).map(item => <button key={item} onClick={() => setInstrument(item)} className={instrument === item ? 'selected' : ''}>{item}<span>{item === 'NIFTY 50' ? 'NSE' : 'NSE'}</span></button>)}
+      {<Segmented className="instrument-segmented" options={[{ label: 'NIFTY 50', value: 'NIFTY 50' }, { label: 'BANK NIFTY', value: 'BANK NIFTY' }]} value={instrument} onChange={value => setInstrument(value as Instrument)} />}
       <div className="instrument-tabs-right"><span className="market-status"><i /> {metadata ? 'Mock feed · Updated ' + new Date(metadata.generated_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) + ' IST · ' + metadata.market_status : 'Waiting for API'}</span></div>
     </div>
     {error && <div className="api-state api-error" role="alert"><div><strong>Market API unavailable</strong><span>{error} Dashboard values are not being refreshed.</span></div><Button size="small" icon={<RefreshCw size={13} />} onClick={() => setRetryCount(value => value + 1)}>Retry</Button></div>}
-    {loading && <div className="api-state api-loading" role="status">Connecting to StrikeDesk API…</div>}
+    {loading && <div className="api-state api-loading" role="status"><Spin size="small" /> <span>Connecting to StrikeDesk API…</span></div>}
     <div className="metrics-grid">
       <MetricCard label="Virtual account balance" value={overview ? moneyFormat(overview.virtual_balance) : '—'} icon={Wallet} note="Backend paper-account seed" />
       <MetricCard label="Today's paper P&L" value={overview ? moneyFormat(overview.day_pnl) : '—'} icon={Gauge} note="No trades yet" change={overview ? '0.00%' : undefined} positive />
@@ -65,13 +65,13 @@ export default function OverviewPage({ instrument, setInstrument }: {
     </div>
     <div className="dashboard-grid">
       <section className="panel chart-panel">
-        <div className="panel-header"><div><div className="panel-title">{instrument} <span className="subtle-pill">INDEX</span></div><div className="panel-subtitle">Price overview · Indicative sample data</div></div><Dropdown menu={{ items: [{ key: '1D', label: 'Today' }, { key: '1W', label: 'This week' }, { key: '1M', label: 'This month' }], onClick: ({ key }) => setRange(key) }}><button className="range-select">{range} <ChevronDown size={13} /></button></Dropdown></div>
+        <div className="panel-header"><div><div className="panel-title">{instrument} <span className="subtle-pill">INDEX</span></div><div className="panel-subtitle">Price overview · Indicative sample data</div></div><Dropdown menu={{ items: [{ key: '1D', label: 'Today' }, { key: '1W', label: 'This week' }, { key: '1M', label: 'This month' }], onClick: ({ key }) => setRange(key) }}><Button className="range-select">{range} <ChevronDown size={13} /></Button></Dropdown></div>
         <div className="chart-price-row"><strong>{selectedQuote ? numberFormat.format(selectedQuote.last_price) : '—'}</strong>{selectedQuote && <span className={selectedQuote.change_percent >= 0 ? 'positive' : 'negative'}>{selectedQuote.change_percent >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />} {selectedQuote.change_percent > 0 ? '+' : ''}{selectedQuote.change_percent.toFixed(2)}% <small>sample change</small></span>}</div>
         <MiniChart />
         <div className="chart-legend"><span><i className="legend-line" /> {instrument} indicative price</span><span>Chart remains illustrative sample data</span></div>
       </section>
       <section className="panel watchlist-panel">
-        <div className="panel-header"><div><div className="panel-title">Market watch</div><div className="panel-subtitle">Your selected indices</div></div><button className="icon-button"><MoreHorizontal size={18} /></button></div>
+        <div className="panel-header"><div><div className="panel-title">Market watch</div><div className="panel-subtitle">Your selected indices</div></div><Button className="icon-button" type="text" icon={<MoreHorizontal size={18} />} aria-label="More market watch options" /></div>
         <Input prefix={<Search size={14} />} placeholder="Search instruments" value={query} onChange={e => setQuery(e.target.value)} className="watch-search" />
         <div className="watch-items">{loading ? <div className="watch-empty">Loading instruments…</div> : filteredWatchlist.length === 0 ? <div className="watch-empty">{error ? 'Market data is unavailable.' : 'No matching instruments.'}</div> : filteredWatchlist.map(item => <button key={item.symbol} className={`watch-item ${instrument === item.symbol ? 'watch-selected' : ''}`} onClick={() => setInstrument(item.symbol)}>
           <div><strong>{item.symbol}</strong><span>{item.name}</span></div><div className="watch-price"><strong>{numberFormat.format(item.last_price)}</strong><span className={item.change_percent >= 0 ? 'positive' : 'negative'}>{item.change_percent > 0 ? '+' : ''}{item.change_percent.toFixed(2)}%</span></div>
