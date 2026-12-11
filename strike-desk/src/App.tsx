@@ -146,7 +146,7 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
   return <div className="page-content">
     <div className="page-heading">
       <div><div className="eyebrow">MARKET OVERVIEW <span className="mock-dot" /> {metadata?.simulated ? 'SIMULATED DATA' : loading ? 'CONNECTING' : 'API UNAVAILABLE'}</div><h1>Good morning<span className="heading-period">.</span></h1><p>Here's what's happening in your trading workspace.</p></div>
-      <div className="heading-actions"><Tag bordered={false} color="green"> <ShieldCheck size={12} /> Paper mode</Tag><Button icon={<Plus size={15} />} onClick={() => onNavigate('Paper trading')}>New paper trade</Button></div>
+      <div className="heading-actions"><Tag bordered={false}> <ShieldCheck size={12} /> Paper mode</Tag><Button icon={<Plus size={15} />} onClick={() => onNavigate('Paper trading')}>New paper trade</Button></div>
     </div>
     <div className="instrument-tabs">
       {(['NIFTY 50', 'BANK NIFTY'] as Instrument[]).map(item => <button key={item} onClick={() => setInstrument(item)} className={instrument === item ? 'selected' : ''}>{item}<span>{item === 'NIFTY 50' ? 'NSE' : 'NSE'}</span></button>)}
@@ -198,7 +198,7 @@ function OptionsPage({ instrument }: { instrument: Instrument }) {
   const atmStrike = Math.round((instrument === 'NIFTY 50' ? 24812 : 52439) / 50) * 50;
   const chainRows = optionRows.map((row, index) => ({ ...row, strike: (atmStrike + (index - 2) * 50).toLocaleString('en-IN') }));
   return <div className="page-content">
-    <div className="page-heading"><div><div className="eyebrow">ANALYSIS / OPTIONS</div><h1>Options chain<span className="heading-period">.</span></h1><p>Inspect calls, puts, open interest and implied volatility.</p></div><Tag color="gold" bordered={false}>Mock chain data</Tag></div>
+    <div className="page-heading"><div><div className="eyebrow">ANALYSIS / OPTIONS</div><h1>Options chain<span className="heading-period">.</span></h1><p>Inspect calls, puts, open interest and implied volatility.</p></div><Tag bordered={false}>Mock chain data</Tag></div>
     <div className="toolbar-panel"><div className="toolbar-instrument"><strong>{instrument}</strong><span>NSE · Index options</span></div><div className="toolbar-controls"><label>Expiry</label><Dropdown menu={{ items: ['26 DEC 2026','02 JAN 2027','09 JAN 2027'].map(v => ({ key: v, label: v })), onClick: ({ key }) => setExpiry(key) }}><button className="range-select">{expiry}<ChevronDown size={13}/></button></Dropdown><label>View</label><Dropdown menu={{ items: ['All strikes','ATM ± 5','ATM ± 10'].map(v => ({ key: v, label: v })), onClick: ({ key }) => setFilter(key) }}><button className="range-select">{filter}<ChevronDown size={13}/></button></Dropdown></div></div>
     <div className="metrics-grid compact-metrics"><MetricCard label="Underlying value" value={instrument === 'NIFTY 50' ? '24,812.35' : '52,438.70'} icon={Activity} note="Illustrative" /><MetricCard label="PCR (OI)" value="1.08" icon={Gauge} note="Put / call OI" /><MetricCard label="Max pain" value="24,800" icon={Target} note="Sample estimate" /><MetricCard label="ATM IV" value="14.6%" icon={Sparkles} note="Illustrative volatility" /></div>
     <section className="panel option-panel"><div className="panel-header"><div><div className="panel-title">Option chain <span className="subtle-pill">{expiry}</span></div><div className="panel-subtitle">Calls on the left · Puts on the right</div></div><Button icon={<ListFilter size={15}/>}>Columns</Button></div>
@@ -218,7 +218,7 @@ function PlaceholderPage({ page, onNavigate }: { page: PageKey; onNavigate: (pag
   };
   const icons: Record<PageKey, typeof Activity> = { 'Overview': LayoutDashboard, 'Options chain': ChartCandlestick, 'Strategy builder': SlidersHorizontal, 'Futures': Activity, 'Paper trading': BriefcaseBusiness, 'Portfolio': Wallet, 'Journal': BookOpen };
   const Icon = icons[page];
-  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">STRIKEDESK / {page.toUpperCase()}</div><h1>{page}<span className="heading-period">.</span></h1><p>{descriptions[page]}</p></div><Tag bordered={false} color="blue">Phase 1 workspace</Tag></div>
+  return <div className="page-content"><div className="page-heading"><div><div className="eyebrow">STRIKEDESK / {page.toUpperCase()}</div><h1>{page}<span className="heading-period">.</span></h1><p>{descriptions[page]}</p></div><Tag bordered={false}>Phase 1 workspace</Tag></div>
     <section className="panel coming-soon"><div className="coming-icon"><Icon size={26}/></div><h2>{page} workspace is ready for the next phase</h2><p>The navigation and page foundation are in place. We'll implement the working {page.toLowerCase()} tools in the next build phase.</p><Button type="primary" onClick={() => onNavigate('Overview')}>Back to overview</Button></section>
   </div>;
 }
