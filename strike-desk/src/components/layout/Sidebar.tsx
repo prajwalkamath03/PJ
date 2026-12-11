@@ -1,28 +1,29 @@
 import { ChartCandlestick, ChevronDown, LayoutDashboard, X } from 'lucide-react';
+import { Button } from 'antd';
 
 export default function Sidebar({ mobileOpen, onClose }: {
   mobileOpen: boolean; onClose: () => void;
 }) {
   return (
     <>
-      {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={onClose} />}
+      {mobileOpen && <Button className="mobile-scrim" aria-label="Close navigation" onClick={onClose} />}
       <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
         <div className="brand-row">
           <div className="brand-mark"><ChartCandlestick size={20} /></div>
           <div><div className="brand-name">strike<span>desk</span></div><div className="brand-caption">TRADING WORKSPACE</div></div>
-          <button className="icon-button mobile-close" onClick={onClose} aria-label="Close menu"><X size={18} /></button>
+          <Button className="icon-button mobile-close" type="text" icon={<X size={18} />} onClick={onClose} aria-label="Close menu" />
         </div>
-        <button className="workspace-switch">
+        <Button className="workspace-switch" block>
           <div className="workspace-avatar">P</div>
           <div className="workspace-copy"><strong>Personal workspace</strong><span>Paper account</span></div>
           <ChevronDown size={15} />
-        </button>
+        </Button>
         <div className="nav-area">
           <div className="nav-group">
             <div className="nav-heading">WORKSPACE</div>
-            <button className="nav-item active" onClick={onClose}>
+            <Button className="nav-item active" type="text" block onClick={onClose}>
               <LayoutDashboard size={17} strokeWidth={1.8} /><span>Overview</span>
-            </button>
+            </Button>
           </div>
         </div>
         <div className="sidebar-bottom">
