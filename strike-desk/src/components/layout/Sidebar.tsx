@@ -1,6 +1,6 @@
-import { ChartCandlestick, ChevronDown, LayoutDashboard, MoreHorizontal, Menu, X } from 'lucide-react';
+import { ChartCandlestick, ChevronDown, LayoutDashboard, MoreHorizontal, X } from 'lucide-react';
 
-function Sidebar({ mobileOpen, onClose }: {
+export default function Sidebar({ mobileOpen, onClose }: {
   mobileOpen: boolean; onClose: () => void;
 }) {
   return (
