@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, BriefcaseBusiness,
   ChartCandlestick, ChevronDown, CircleHelp, Command, Gauge, LayoutDashboard,
   ListFilter, Menu, MoreHorizontal, Plus, Search, Settings2, ShieldCheck,
-  SlidersHorizontal, Sparkles, Target, Wallet, X,
+  SlidersHorizontal, Sparkles, Target, Wallet, X, RefreshCw,
 } from 'lucide-react';
 import { Button, Dropdown, Input, Tag, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
+import { fetchMarketOverview } from './services/api';
+import type { ApiMetadata, MarketOverview } from './types/market';
 
 type PageKey = 'Overview' | 'Options chain' | 'Strategy builder' | 'Futures' | 'Paper trading' | 'Portfolio' | 'Journal';
 type Instrument = 'NIFTY 50' | 'BANK NIFTY';
@@ -19,12 +21,6 @@ const navigation: { label: PageKey; icon: typeof LayoutDashboard; group: string 
   { label: 'Paper trading', icon: BriefcaseBusiness, group: 'TRADING' },
   { label: 'Portfolio', icon: Wallet, group: 'TRADING' },
   { label: 'Journal', icon: BookOpen, group: 'TRADING' },
-];
-
-const watchlist = [
-  { symbol: 'NIFTY 50', name: 'Nifty 50 Index', price: '24,812.35', change: '+0.68%', positive: true },
-  { symbol: 'BANK NIFTY', name: 'Nifty Bank Index', price: '52,438.70', change: '-0.24%', positive: false },
-  { symbol: 'INDIA VIX', name: 'Volatility Index', price: '14.82', change: '-1.12%', positive: false },
 ];
 
 const optionRows = [
@@ -114,34 +110,66 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
 }) {
   const [range, setRange] = useState('1D');
   const [query, setQuery] = useState('');
-  const filteredWatchlist = watchlist.filter(item => item.symbol.toLowerCase().includes(query.toLowerCase()));
+  const [overview, setOverview] = useState<MarketOverview | null>(null);
+  const [metadata, setMetadata] = useState<ApiMetadata | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    fetchMarketOverview(controller.signal)
+      .then(response => {
+        setOverview(response.data);
+        setMetadata(response.meta);
+      })
+      .catch(reason => {
+        if (reason instanceof DOMException && reason.name === 'AbortError') return;
+        setError(reason instanceof Error ? reason.message : 'Unable to load market overview.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [retryCount]);
+
+  const numberFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+  const moneyFormat = (value: number) => '₹' + numberFormat.format(value);
+  const selectedQuote = overview?.indices.find(item => item.symbol === instrument);
+  const filteredWatchlist = (overview?.indices ?? []).filter(item =>
+    item.symbol.toLowerCase().includes(query.toLowerCase()) || item.name.toLowerCase().includes(query.toLowerCase())
+  );
   return <div className="page-content">
     <div className="page-heading">
-      <div><div className="eyebrow">SATURDAY, 12 DECEMBER 2026 <span className="live-dot" /> MOCK MARKET</div><h1>Good morning<span className="heading-period">.</span></h1><p>Here's what's happening in your trading workspace.</p></div>
+      <div><div className="eyebrow">MARKET OVERVIEW <span className="live-dot" /> {metadata?.simulated ? 'SIMULATED DATA' : 'DATA UNAVAILABLE'}</div><h1>Good morning<span className="heading-period">.</span></h1><p>Here's what's happening in your trading workspace.</p></div>
       <div className="heading-actions"><Tag bordered={false} color="green"> <ShieldCheck size={12} /> Paper mode</Tag><Button icon={<Plus size={15} />} onClick={() => onNavigate('Paper trading')}>New paper trade</Button></div>
     </div>
     <div className="instrument-tabs">
       {(['NIFTY 50', 'BANK NIFTY'] as Instrument[]).map(item => <button key={item} onClick={() => setInstrument(item)} className={instrument === item ? 'selected' : ''}>{item}<span>{item === 'NIFTY 50' ? 'NSE' : 'NSE'}</span></button>)}
-      <div className="instrument-tabs-right"><span className="market-status"><i /> Market data is simulated</span></div>
+      <div className="instrument-tabs-right"><span className="market-status"><i /> {metadata ? 'Mock feed · Updated ' + new Date(metadata.generated_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) + ' IST · ' + metadata.market_status : 'Waiting for API'}</span></div>
     </div>
+    {error && <div className="api-state api-error" role="alert"><div><strong>Market API unavailable</strong><span>{error} Dashboard values are not being refreshed.</span></div><Button size="small" icon={<RefreshCw size={13} />} onClick={() => setRetryCount(value => value + 1)}>Retry</Button></div>}
+    {loading && <div className="api-state api-loading" role="status">Connecting to StrikeDesk API…</div>}
     <div className="metrics-grid">
-      <MetricCard label="Virtual account balance" value="₹1,00,000" icon={Wallet} note="Starting capital" />
-      <MetricCard label="Today's paper P&L" value="₹0.00" icon={Gauge} note="No trades yet" change="0.00%" positive />
-      <MetricCard label="Open positions" value="0" icon={BriefcaseBusiness} note="Across all instruments" />
-      <MetricCard label="Available margin" value="₹1,00,000" icon={ShieldCheck} note="100% available" />
+      <MetricCard label="Virtual account balance" value={overview ? moneyFormat(overview.virtual_balance) : '—'} icon={Wallet} note="Backend paper-account seed" />
+      <MetricCard label="Today's paper P&L" value={overview ? moneyFormat(overview.day_pnl) : '—'} icon={Gauge} note="No trades yet" change={overview ? '0.00%' : undefined} positive />
+      <MetricCard label="Open positions" value={overview ? String(overview.open_positions) : '—'} icon={BriefcaseBusiness} note="Across all instruments" />
+      <MetricCard label="Available margin" value={overview ? moneyFormat(overview.available_margin) : '—'} icon={ShieldCheck} note="Simulated margin" />
     </div>
     <div className="dashboard-grid">
       <section className="panel chart-panel">
         <div className="panel-header"><div><div className="panel-title">{instrument} <span className="subtle-pill">INDEX</span></div><div className="panel-subtitle">Price overview · Indicative sample data</div></div><Dropdown menu={{ items: [{ key: '1D', label: 'Today' }, { key: '1W', label: 'This week' }, { key: '1M', label: 'This month' }], onClick: ({ key }) => setRange(key) }}><button className="range-select">{range} <ChevronDown size={13} /></button></Dropdown></div>
-        <div className="chart-price-row"><strong>{instrument === 'NIFTY 50' ? '24,812.35' : '52,438.70'}</strong><span className="positive"><ArrowUpRight size={14} /> +0.68% <small>today</small></span></div>
+        <div className="chart-price-row"><strong>{selectedQuote ? numberFormat.format(selectedQuote.last_price) : '—'}</strong>{selectedQuote && <span className={selectedQuote.change_percent >= 0 ? 'positive' : 'negative'}>{selectedQuote.change_percent >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />} {selectedQuote.change_percent > 0 ? '+' : ''}{selectedQuote.change_percent.toFixed(2)}% <small>sample change</small></span>}</div>
         <MiniChart />
-        <div className="chart-legend"><span><i className="legend-line" /> {instrument} indicative price</span><span>Values are illustrative</span></div>
+        <div className="chart-legend"><span><i className="legend-line" /> {instrument} indicative price</span><span>Chart remains illustrative sample data</span></div>
       </section>
       <section className="panel watchlist-panel">
         <div className="panel-header"><div><div className="panel-title">Market watch</div><div className="panel-subtitle">Your selected indices</div></div><button className="icon-button"><MoreHorizontal size={18} /></button></div>
         <Input prefix={<Search size={14} />} placeholder="Search instruments" value={query} onChange={e => setQuery(e.target.value)} className="watch-search" />
-        <div className="watch-items">{filteredWatchlist.map(item => <button key={item.symbol} className={`watch-item ${instrument === item.symbol ? 'watch-selected' : ''}`} onClick={() => { if (item.symbol !== 'INDIA VIX') setInstrument(item.symbol as Instrument); }}>
-          <div><strong>{item.symbol}</strong><span>{item.name}</span></div><div className="watch-price"><strong>{item.price}</strong><span className={item.positive ? 'positive' : 'negative'}>{item.change}</span></div>
+        <div className="watch-items">{filteredWatchlist.map(item => <button key={item.symbol} className={`watch-item ${instrument === item.symbol ? 'watch-selected' : ''}`} onClick={() => setInstrument(item.symbol)}>
+          <div><strong>{item.symbol}</strong><span>{item.name}</span></div><div className="watch-price"><strong>{numberFormat.format(item.last_price)}</strong><span className={item.change_percent >= 0 ? 'positive' : 'negative'}>{item.change_percent > 0 ? '+' : ''}{item.change_percent.toFixed(2)}%</span></div>
         </button>)}</div>
         <div className="watchlist-foot"><span>3 instruments</span><button onClick={() => onNavigate('Options chain')}>View option chain <ArrowUpRight size={13} /></button></div>
       </section>
