@@ -160,3 +160,43 @@ h1{font:800 29px 'Manrope',sans-serif;letter-spacing:-1.1px;color:#F1F5F9;margin
 
 .api-state{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 14px;border-radius:8px;margin:-3px 0 14px;font-size:10px}.api-state>div{display:flex;flex-direction:column;gap:3px}.api-state strong{font-size:10px}.api-state span{font-size:9px}.api-error{background:#1F2937;border:1px solid #334155;color:#EC4899}.api-error span{color:#EC4899}.api-loading{background:#1F2937;border:1px solid #334155;color:#EC4899}
 .mock-dot{width:6px;height:6px;border-radius:50%;background:#EC4899;display:inline-block;box-shadow:0 0 0 3px #EC4899}.watch-empty{padding:24px 8px;text-align:center;color:#64748B;font-size:10px}
+
+
+/* Global scrollbar: slim thumb only, no white track or arrow buttons. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #64748B transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track-piece {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #64748B;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #EC4899;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-button:single-button,
+*::-webkit-scrollbar-corner,
+*::-webkit-resizer {
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+}
