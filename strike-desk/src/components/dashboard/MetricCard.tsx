@@ -1,6 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Activity } from 'lucide-react';
 
-function MetricCard({ label, value, change, positive, icon: Icon, note }: {
+export default function MetricCard({ label, value, change, positive, icon: Icon, note }: {
   label: string; value: string; change?: string; positive?: boolean; icon: typeof Activity; note?: string;
 }) {
   return <div className="metric-card">
