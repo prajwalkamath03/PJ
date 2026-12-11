@@ -10,11 +10,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       theme={{
         algorithm: theme.darkAlgorithm,
         token: {
-          colorPrimary: '#6c8cff',
+          colorPrimary: '#EC4899',
           colorBgBase: '#121212',
           colorText: '#F1F5F9',
           colorTextSecondary: '#64748B',
-          colorBorder: '#202a3b',
+          colorBorder: '#334155',
           borderRadius: 10,
           fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
         },
