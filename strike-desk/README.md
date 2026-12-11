@@ -1,43 +1,64 @@
 # StrikeDesk
 
-A dark-mode React + TypeScript + Vite trading workspace for Indian index options and futures.
+Dark-mode React + TypeScript + Vite trading workspace for Indian index options and futures.
 
-## Phase 1 scope
+## Release 2A
 
-- Responsive dashboard with sidebar navigation
-- NIFTY 50 and BANK NIFTY instrument switcher
-- ₹1,00,000 virtual paper account
-- Mock market watch, indicative chart and options-chain snapshot
-- Options chain screen with expiry and strike filters
-- Placeholder workspaces for strategy builder, futures, paper trading, portfolio and journal
+- Preserves the Phase 1 dashboard, options-chain screen, navigation and responsive dark theme.
+- Adds a FastAPI backend with health and market-overview endpoints.
+- Connects the dashboard to a typed API client with loading, error and retry states.
+- Uses deterministic mock market data for NIFTY 50 and BANK NIFTY.
+- Labels all backend data as simulated; no live market feed or broker execution is connected.
 
-> All market values are illustrative mock data. No live exchange feed, broker connection or real order execution is configured.
+## Run the frontend
 
-## Run locally
+From `strike-desk/`:
 
-```bash
-cd strike-desk
+```powershell
 npm install
 npm run dev
 ```
 
-## Production build
+Vite proxies `/api` requests to `http://127.0.0.1:8000`.
 
-```bash
-npm run build
-npm run preview
+## Run the backend
+
+In a second terminal:
+
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
 ```
 
-## Stack
+- Health: http://localhost:8000/api/v1/health
+- Market overview: http://localhost:8000/api/v1/market/overview
+- API docs: http://localhost:8000/docs
 
-- React 19 + TypeScript
-- Vite
-- Ant Design
-- Lucide React
+## Tests and build
 
-## Next phases
+Frontend (from `strike-desk/`):
 
-1. Implement options analytics and payoff calculations.
-2. Add the paper order and position engine.
-3. Add persistence and risk controls.
-4. Integrate an authorised market-data provider.
+```powershell
+npm install
+npm test
+npm run build
+```
+
+Backend (from `strike-desk/backend/`):
+
+```powershell
+python -m pytest -q
+```
+
+## Configuration
+
+- Frontend: copy `.env.example` to `.env.local`. Leave `VITE_API_BASE_URL` blank to use the Vite proxy.
+- Backend: copy `backend/.env.example` to `backend/.env` and adjust `CORS_ORIGINS` if your frontend uses another origin.
+- Never commit API keys, broker credentials, passwords or OTPs.
+
+## Release boundary
+
+Release 2A intentionally does not add a database, Redis, WebSockets, live data, AI signals or order execution. These should be introduced only with the relevant persistence or streaming workflow. The chart and options-chain snapshot remain the original illustrative Phase 1 fixtures.
