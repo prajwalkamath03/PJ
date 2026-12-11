@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness,
-  ChartCandlestick, ChevronDown, CircleHelp, Command, Gauge, LayoutDashboard,
-  Menu, MoreHorizontal, Search, Settings2, ShieldCheck,
+  ChartCandlestick, ChevronDown, Gauge, LayoutDashboard,
+  Menu, MoreHorizontal, Search, ShieldCheck,
   Sparkles, Wallet, X, RefreshCw,
 } from 'lucide-react';
 import { Button, Dropdown, Input, Tag, Tooltip } from 'antd';
-import type { MenuProps } from 'antd';
 import { fetchMarketOverview } from './services/api';
 import type { ApiMetadata, MarketOverview } from './types/market';
 
 type Instrument = 'NIFTY 50' | 'BANK NIFTY';
-
-const navigation = [{ label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' }];
 
 function MiniChart() {
   const points = '0,92 18,84 34,88 51,65 68,72 85,55 102,61 119,42 136,48 153,34 170,46 187,28 204,37 221,19 238,31 255,14 272,25 289,8 306,16 324,5';
@@ -39,7 +36,6 @@ function MiniChart() {
 function Sidebar({ mobileOpen, onClose }: {
   mobileOpen: boolean; onClose: () => void;
 }) {
-  const groups = ['WORKSPACE'];
   return (
     <>
       {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={onClose} />}
@@ -55,21 +51,14 @@ function Sidebar({ mobileOpen, onClose }: {
           <ChevronDown size={15} />
         </button>
         <div className="nav-area">
-          {groups.map(group => (
-            <div className="nav-group" key={group}>
-              <div className="nav-heading">{group}</div>
-              {navigation.filter(item => item.group === group).map(item => {
-                const Icon = item.icon;
-                return <button key={item.label} className="nav-item active" onClick={onClose}>
-                  <Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>
-                </button>;
-              })}
-            </div>
-          ))}
+          <div className="nav-group">
+            <div className="nav-heading">WORKSPACE</div>
+            <button className="nav-item active" onClick={onClose}>
+              <LayoutDashboard size={17} strokeWidth={1.8} /><span>Overview</span>
+            </button>
+          </div>
         </div>
         <div className="sidebar-bottom">
-          <div className="help-card"><div className="help-icon"><CircleHelp size={16} /></div><div><strong>Need a hand?</strong><span>Explore the quick guide</span></div></div>
-          <button className="nav-item"><Settings2 size={17} /><span>Settings</span></button>
           <div className="profile-row"><div className="profile-avatar">PK</div><div className="profile-copy"><strong>Personal account</strong><span>Free workspace</span></div><MoreHorizontal size={18} /></div>
         </div>
       </aside>
@@ -178,18 +167,12 @@ export default function App() {
   const [instrument, setInstrument] = useState<Instrument>('NIFTY 50');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const menuItems: MenuProps['items'] = [
-    { key: 'profile', label: 'Personal workspace' },
-    { key: 'settings', label: 'Preferences' },
-    { type: 'divider' },
-    { key: 'help', label: 'Help centre' },
-  ];
   return <div className="app-shell">
     <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
     <main className="main-area">
       <header className="topbar">
         <div className="topbar-left"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button><div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><strong>Overview</strong></div></div>
-        <div className="topbar-right"><div className="keyboard-hint"><Command size={12}/> K</div><Input className="global-search" prefix={<Search size={14}/>} placeholder="Search anything..." /><div className="topbar-divider"/><Tooltip title="Notifications"><button className="icon-button notification-button" onClick={() => setNotificationsOpen(!notificationsOpen)}><Bell size={18}/><i/></button></Tooltip><Dropdown menu={{ items: menuItems }} trigger={['click']}><button className="user-menu"><span className="profile-avatar small">PK</span><ChevronDown size={14}/></button></Dropdown></div>
+        <div className="topbar-right"><Tooltip title="Notifications"><button className="icon-button notification-button" onClick={() => setNotificationsOpen(!notificationsOpen)}><Bell size={18}/><i/></button></Tooltip><div className="user-menu"><span className="profile-avatar small">PK</span></div></div>
       </header>
       {notificationsOpen && <div className="notification-popover"><strong>You're all caught up</strong><span>Trade alerts and updates will appear here.</span><button onClick={() => setNotificationsOpen(false)}>Dismiss</button></div>}
       <Dashboard instrument={instrument} setInstrument={setInstrument} />
