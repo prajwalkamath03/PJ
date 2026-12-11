@@ -6,6 +6,7 @@ coverage/
 !.env.example
 !**/.env.example
 backend/.venv/
+backend/venv/
 backend/__pycache__/
 backend/.pytest_cache/
 backend/.env
