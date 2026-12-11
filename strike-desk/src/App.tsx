@@ -120,6 +120,8 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
+    setOverview(null);
+    setMetadata(null);
     fetchMarketOverview(controller.signal)
       .then(response => {
         setOverview(response.data);
@@ -143,7 +145,7 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
   );
   return <div className="page-content">
     <div className="page-heading">
-      <div><div className="eyebrow">MARKET OVERVIEW <span className="live-dot" /> {metadata?.simulated ? 'SIMULATED DATA' : 'DATA UNAVAILABLE'}</div><h1>Good morning<span className="heading-period">.</span></h1><p>Here's what's happening in your trading workspace.</p></div>
+      <div><div className="eyebrow">MARKET OVERVIEW <span className="mock-dot" /> {metadata?.simulated ? 'SIMULATED DATA' : loading ? 'CONNECTING' : 'API UNAVAILABLE'}</div><h1>Good morning<span className="heading-period">.</span></h1><p>Here's what's happening in your trading workspace.</p></div>
       <div className="heading-actions"><Tag bordered={false} color="green"> <ShieldCheck size={12} /> Paper mode</Tag><Button icon={<Plus size={15} />} onClick={() => onNavigate('Paper trading')}>New paper trade</Button></div>
     </div>
     <div className="instrument-tabs">
@@ -168,7 +170,7 @@ function Dashboard({ instrument, setInstrument, onNavigate }: {
       <section className="panel watchlist-panel">
         <div className="panel-header"><div><div className="panel-title">Market watch</div><div className="panel-subtitle">Your selected indices</div></div><button className="icon-button"><MoreHorizontal size={18} /></button></div>
         <Input prefix={<Search size={14} />} placeholder="Search instruments" value={query} onChange={e => setQuery(e.target.value)} className="watch-search" />
-        <div className="watch-items">{filteredWatchlist.map(item => <button key={item.symbol} className={`watch-item ${instrument === item.symbol ? 'watch-selected' : ''}`} onClick={() => setInstrument(item.symbol)}>
+        <div className="watch-items">{loading ? <div className="watch-empty">Loading instruments…</div> : filteredWatchlist.length === 0 ? <div className="watch-empty">{error ? 'Market data is unavailable.' : 'No matching instruments.'}</div> : filteredWatchlist.map(item => <button key={item.symbol} className={`watch-item ${instrument === item.symbol ? 'watch-selected' : ''}`} onClick={() => setInstrument(item.symbol)}>
           <div><strong>{item.symbol}</strong><span>{item.name}</span></div><div className="watch-price"><strong>{numberFormat.format(item.last_price)}</strong><span className={item.change_percent >= 0 ? 'positive' : 'negative'}>{item.change_percent > 0 ? '+' : ''}{item.change_percent.toFixed(2)}%</span></div>
         </button>)}</div>
         <div className="watchlist-foot"><span>3 instruments</span><button onClick={() => onNavigate('Options chain')}>View option chain <ArrowUpRight size={13} /></button></div>
