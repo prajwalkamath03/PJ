@@ -1,18 +1,9 @@
-import { useState, type FormEvent } from 'react';
 import { Activity, ArrowRight, ChartCandlestick, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
+import { Button, Form, Input } from 'antd';
 
 type LoginPageProps = { onContinue: () => void };
 
 export default function LoginPage({ onContinue }: LoginPageProps) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    onContinue();
-  }
-
   return (
     <main className="login-screen">
       <section className="login-showcase">
@@ -44,13 +35,16 @@ export default function LoginPage({ onContinue }: LoginPageProps) {
             <h2>Sign in to StrikeDesk</h2>
             <p>Enter your details to open your trading workspace.</p>
           </div>
-          <form className="login-form" onSubmit={handleSubmit}>
-            <label htmlFor="login-email">Email address</label>
-            <div className="login-input-wrap"><Mail size={17} /><input id="login-email" type="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={event => setEmail(event.target.value)} required /></div>
+          <Form className="login-form" layout="vertical" requiredMark={false} onFinish={onContinue}>
+            <Form.Item label="Email address" name="email" rules={[{ required: true, message: 'Enter your email address.' }, { type: 'email', message: 'Enter a valid email address.' }]}>
+              <Input size="large" prefix={<Mail size={17} />} autoComplete="username" placeholder="you@example.com" />
+            </Form.Item>
             <div className="login-password-label"><label htmlFor="login-password">Password</label><span>Demo access</span></div>
-            <div className="login-input-wrap"><LockKeyhole size={17} /><input id="login-password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter any password" value={password} onChange={event => setPassword(event.target.value)} required /><button className="password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
-            <button className="login-submit" type="submit">Continue to workspace <ArrowRight size={17} /></button>
-          </form>
+            <Form.Item name="password" rules={[{ required: true, message: 'Enter a password to continue.' }]}>
+              <Input.Password id="login-password" size="large" prefix={<LockKeyhole size={17} />} autoComplete="current-password" placeholder="Enter any password" iconRender={visible => visible ? <EyeOff size={17} /> : <Eye size={17} />} />
+            </Form.Item>
+            <Button className="login-submit" type="primary" htmlType="submit" block size="large">Continue to workspace <ArrowRight size={17} /></Button>
+          </Form>
           <div className="login-demo-note"><ShieldCheck size={16} /><span><strong>Demo sign-in</strong> — any valid email and non-empty password will open the local demo workspace. No credentials are sent or verified.</span></div>
           <div className="login-footer"><span>© 2026 StrikeDesk</span><span>Paper trading environment</span></div>
         </div>
