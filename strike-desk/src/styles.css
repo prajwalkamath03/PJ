@@ -802,8 +802,51 @@ button, input, select, textarea {
   color: #F1F5F9;
 }
 
+/* Keep the instrument switch sized to its labels, not stretched across the row. */
 .instrument-segmented {
+  display: inline-flex;
   flex: 0 0 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.instrument-segmented .ant-segmented-group {
+  width: fit-content;
+}
+
+.instrument-segmented .ant-segmented-item {
+  flex: 0 0 auto;
+  transition: color .2s ease, background-color .2s ease;
+}
+
+.instrument-segmented .ant-segmented-thumb {
+  transition: transform .2s ease, width .2s ease;
+}
+
+/* Smooth state changes for all Ant Design toggle controls. */
+.ant-segmented,
+.ant-segmented-item,
+.ant-segmented-thumb,
+.ant-switch,
+.ant-switch-handle,
+.ant-checkbox-inner,
+.ant-radio-inner,
+.ant-tabs-tab,
+.ant-tabs-ink-bar {
+  transition-duration: .2s;
+  transition-timing-function: ease;
+}
+
+.ant-segmented,
+.ant-switch,
+.ant-checkbox-inner,
+.ant-radio-inner,
+.ant-tabs-ink-bar {
+  transition-property: color, background-color, border-color, box-shadow, transform, width;
+}
+
+.ant-switch-handle {
+  transition-property: inset-inline-start, transform;
 }
 
 .api-alert.ant-alert {
