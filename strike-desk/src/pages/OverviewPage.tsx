@@ -52,10 +52,10 @@ export default function OverviewPage({ instrument, setInstrument }: {
       <div className="heading-actions"><Tag bordered={false}> <ShieldCheck size={12} /> Paper mode</Tag></div>
     </div>
     <div className="instrument-tabs">
-      {<Segmented className="instrument-segmented" options={[{ label: 'NIFTY 50', value: 'NIFTY 50' }, { label: 'BANK NIFTY', value: 'BANK NIFTY' }]} value={instrument} onChange={value => setInstrument(value as Instrument)} />}
+      <Segmented className="instrument-segmented" options={[{ label: 'NIFTY 50', value: 'NIFTY 50' }, { label: 'BANK NIFTY', value: 'BANK NIFTY' }]} value={instrument} onChange={value => setInstrument(value as Instrument)} />
       <div className="instrument-tabs-right"><span className="market-status"><i /> {metadata ? 'Mock feed · Updated ' + new Date(metadata.generated_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) + ' IST · ' + metadata.market_status : 'Waiting for API'}</span></div>
     </div>
-    {error && <div className="api-state api-error" role="alert"><div><strong>Market API unavailable</strong><span>{error} Dashboard values are not being refreshed.</span></div><Button size="small" icon={<RefreshCw size={13} />} onClick={() => setRetryCount(value => value + 1)}>Retry</Button></div>}
+    {error && <Alert className="api-alert" type="error" showIcon={false} message="Market API unavailable" description={error + " Dashboard values are not being refreshed."} action={<Button size="small" icon={<RefreshCw size={13} />} onClick={() => setRetryCount(value => value + 1)}>Retry</Button>} />}
     {loading && <div className="api-state api-loading" role="status"><Spin size="small" /> <span>Connecting to StrikeDesk API…</span></div>}
     <div className="metrics-grid">
       <MetricCard label="Virtual account balance" value={overview ? moneyFormat(overview.virtual_balance) : '—'} icon={Wallet} note="Backend paper-account seed" />
@@ -73,9 +73,9 @@ export default function OverviewPage({ instrument, setInstrument }: {
       <section className="panel watchlist-panel">
         <div className="panel-header"><div><div className="panel-title">Market watch</div><div className="panel-subtitle">Your selected indices</div></div><Button className="icon-button" type="text" icon={<MoreHorizontal size={18} />} aria-label="More market watch options" /></div>
         <Input prefix={<Search size={14} />} placeholder="Search instruments" value={query} onChange={e => setQuery(e.target.value)} className="watch-search" />
-        <div className="watch-items">{loading ? <div className="watch-empty">Loading instruments…</div> : filteredWatchlist.length === 0 ? <div className="watch-empty">{error ? 'Market data is unavailable.' : 'No matching instruments.'}</div> : filteredWatchlist.map(item => <button key={item.symbol} className={`watch-item ${instrument === item.symbol ? 'watch-selected' : ''}`} onClick={() => setInstrument(item.symbol)}>
+        <div className="watch-items">{loading ? <div className="watch-empty">Loading instruments…</div> : filteredWatchlist.length === 0 ? <div className="watch-empty">{error ? 'Market data is unavailable.' : 'No matching instruments.'}</div> : filteredWatchlist.map(item => <Button key={item.symbol} type="text" block className={instrument === item.symbol ? 'watch-item watch-selected' : 'watch-item'} onClick={() => setInstrument(item.symbol)}>
           <div><strong>{item.symbol}</strong><span>{item.name}</span></div><div className="watch-price"><strong>{numberFormat.format(item.last_price)}</strong><span className={item.change_percent >= 0 ? 'positive' : 'negative'}>{item.change_percent > 0 ? '+' : ''}{item.change_percent.toFixed(2)}%</span></div>
-        </button>)}</div>
+        </Button>)}</div>
         <div className="watchlist-foot"><span>3 instruments</span><span>Watchlist</span></div>
       </section>
     </div>
