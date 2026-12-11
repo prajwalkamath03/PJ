@@ -39,8 +39,8 @@ function MiniChart() {
       <svg className="market-chart" viewBox="0 0 324 112" preserveAspectRatio="none" role="img" aria-label="Illustrative NIFTY intraday chart">
         <defs>
           <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#6c8cff" stopOpacity=".24" />
-            <stop offset="100%" stopColor="#6c8cff" stopOpacity="0" />
+            <stop offset="0%" stopColor="#EC4899" stopOpacity=".24" />
+            <stop offset="100%" stopColor="#EC4899" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[12, 38, 64, 90].map(y => <line key={y} x1="0" y1={y} x2="324" y2={y} stroke="#334155" strokeDasharray="3 5" />)}
